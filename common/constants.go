@@ -66,6 +66,10 @@ var MaxRecentItems = 1000
 
 var PasswordLoginEnabled = true
 var PasswordLoginEncryptionEnabled = false
+
+// ForceRecordIpLog 全局强制在消费/错误日志中记录客户端 IP，忽略用户个人设置
+// RecordIpLog（审计用途：按 IP 追溯用户）。可通过环境变量 FORCE_RECORD_IP_LOG=false 关闭。
+var ForceRecordIpLog = true
 var PasswordRegisterEnabled = true
 var EmailVerificationEnabled = false
 var GitHubOAuthEnabled = false

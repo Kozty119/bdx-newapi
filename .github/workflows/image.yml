@@ -53,6 +53,8 @@ jobs:
         run: |
           grep -q 'hideUpstreamModelInUserLogs' model/log_other.go \
             || { echo "::error::补丁丢失：model/log_other.go 里找不到 hideUpstreamModelInUserLogs"; exit 1; }
+          grep -q 'ForceRecordIpLog' model/log.go \
+            || { echo "::error::补丁丢失：model/log.go 里找不到 ForceRecordIpLog（IP审计强制开关）"; exit 1; }
 
       - uses: docker/setup-buildx-action@v3
 
