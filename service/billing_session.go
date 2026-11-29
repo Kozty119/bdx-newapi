@@ -269,7 +269,17 @@ func (s *BillingSession) reserveFunding(delta int, requireAvailableQuota bool) e
 			// submission. Reserve atomically instead of admitting wallet debt.
 			if err := funding.PreConsume(delta); err != nil {
 				if errors.Is(err, ErrInsufficientWalletQuota) {
-					return types.NewErrorWithStatusCode(err, types.ErrorCodeInsufficientUserQuota, http.StatusForbidden, types.ErrOptionWithSkipRetry(), types.ErrOptionWithNoRecordErrorLog())
+					// fork: 余额不足报错走 i18n，不再透传英文裸串给客户端
+					remaining := 0
+					if q, qErr := model.GetUserQuota(funding.userId, false); qErr == nil {
+						remaining = q
+					}
+					return types.NewErrorWithStatusCode(
+						errors.New(i18n.Translate(s.lang, i18n.MsgQuotaPreConsumeInsufficient, map[string]any{
+							"Remaining": logger.FormatQuota(remaining),
+							"Required":  logger.FormatQuota(delta),
+						})),
+						types.ErrorCodeInsufficientUserQuota, http.StatusForbidden, types.ErrOptionWithSkipRetry(), types.ErrOptionWithNoRecordErrorLog())
 				}
 				return types.NewError(err, types.ErrorCodeUpdateDataError, types.ErrOptionWithSkipRetry())
 			}

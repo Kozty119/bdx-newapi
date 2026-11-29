@@ -55,6 +55,10 @@ jobs:
             || { echo "::error::补丁丢失：model/log_other.go 里找不到 hideUpstreamModelInUserLogs"; exit 1; }
           grep -q 'ForceRecordIpLog' model/log.go \
             || { echo "::error::补丁丢失：model/log.go 里找不到 ForceRecordIpLog（IP审计强制开关）"; exit 1; }
+          grep -q '余额不足报错走 i18n' service/billing_session.go \
+            || { echo "::error::补丁丢失：billing_session.go wallet分支未接i18n（余额403本地化）"; exit 1; }
+          grep -q '请充值后重试' i18n/locales/zh-CN.yaml \
+            || { echo "::error::补丁丢失：zh-CN.yaml 余额不足文案被上游覆盖"; exit 1; }
 
       - uses: docker/setup-buildx-action@v3
 
