@@ -23,22 +23,27 @@ func CloseResponseBodyGracefully(httpResponse *http.Response) {
 	}
 }
 
-// ShouldCopyUpstreamHeader checks whether a given upstream response header
-// should be copied to the client response. It returns false for Content-Length
-// (managed separately) and X-Oneapi-Request-Id (to preserve the local instance
-// ID). When the upstream header is X-Oneapi-Request-Id, the value is captured
-// into the Gin context for later logging.
-func ShouldCopyUpstreamHeader(c *gin.Context, k string, v []string) bool {
-	if strings.EqualFold(k, "Content-Length") {
+// ShouldCopyUpstreamHeader allows only response metadata needed by relay clients.
+// The gateway owns framing, CORS, security headers, and its public request ID.
+// An upstream request ID is captured separately for internal logging.
+func ShouldCopyUpstreamHeader(c *gin.Context, name string, values []string) bool {
+	if len(values) == 0 {
 		return false
 	}
-	if strings.EqualFold(k, common.RequestIdKey) {
-		if c != nil && len(v) > 0 {
-			c.Set(common.UpstreamRequestIdKey, v[0])
+	if strings.EqualFold(name, common.RequestIdKey) {
+		if c != nil {
+			c.Set(common.UpstreamRequestIdKey, values[0])
 		}
 		return false
 	}
-	return true
+	switch strings.ToLower(name) {
+	case "content-type", "content-encoding", "content-language",
+		"content-disposition", "content-range", "accept-ranges", "retry-after",
+		"x-reasoning-included", "x-codex-turn-state":
+		return true
+	default:
+		return false
+	}
 }
 
 func IOCopyBytesGracefully(c *gin.Context, src *http.Response, data []byte) {
