@@ -91,6 +91,7 @@ func InitEnv() {
 	IsMasterNode = os.Getenv("NODE_TYPE") != "slave"
 	PasswordLoginEncryptionEnabled = GetEnvOrDefaultBool("PASSWORD_LOGIN_ENCRYPTION_ENABLED", false)
 	ForceRecordIpLog = GetEnvOrDefaultBool("FORCE_RECORD_IP_LOG", true)
+	DownloadProxy = strings.TrimSpace(os.Getenv("DOWNLOAD_PROXY"))
 	initNodeNameIdentity()
 	TLSInsecureSkipVerify = GetEnvOrDefaultBool("TLS_INSECURE_SKIP_VERIFY", false)
 	if TLSInsecureSkipVerify {

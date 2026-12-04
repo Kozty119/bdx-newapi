@@ -5,11 +5,47 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
+	"sync"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/setting/system_setting"
 )
+
+const downloadUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+var downloadClientCache struct {
+	mutex  sync.Mutex
+	proxy  string
+	client *http.Client
+}
+
+func getDownloadHTTPClient() (*http.Client, error) {
+	proxyRaw := strings.TrimSpace(common.DownloadProxy)
+	if proxyRaw == "" {
+		return GetSSRFProtectedHTTPClient(), nil
+	}
+	parsedProxy, _, err := common.ParseProxyURLRuntime(proxyRaw)
+	if err != nil {
+		return nil, fmt.Errorf("invalid DOWNLOAD_PROXY: %w", err)
+	}
+	if fetchSetting := system_setting.GetFetchSetting(); fetchSetting != nil && !fetchSetting.EnableSSRFProtection {
+		return GetHttpClientWithProxy(proxyRaw)
+	}
+	canonical := parsedProxy.String()
+	downloadClientCache.mutex.Lock()
+	defer downloadClientCache.mutex.Unlock()
+	if downloadClientCache.client != nil && downloadClientCache.proxy == canonical {
+		return downloadClientCache.client, nil
+	}
+	client := newProtectedFetchHTTPClientWithProxy(nil, nil, nil, func(*http.Request) (*url.URL, error) {
+		return parsedProxy, nil
+	})
+	downloadClientCache.proxy = canonical
+	downloadClientCache.client = client
+	return client, nil
+}
 
 // WorkerRequest Worker请求的数据结构
 type WorkerRequest struct {
@@ -64,6 +100,15 @@ func DoDownloadRequest(originUrl string, reason ...string) (resp *http.Response,
 		}
 
 		common.SysLog(common.LogText("downloading from origin: %s, reason: %s", common.MaskSensitiveInfo(originUrl), strings.Join(reason, ", ")))
-		return GetSSRFProtectedHTTPClient().Get(originUrl)
+		client, err := getDownloadHTTPClient()
+		if err != nil {
+			return nil, err
+		}
+		req, err := http.NewRequest(http.MethodGet, originUrl, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("User-Agent", downloadUserAgent)
+		return client.Do(req)
 	}
 }

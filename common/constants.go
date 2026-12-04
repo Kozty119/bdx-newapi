@@ -70,6 +70,10 @@ var PasswordLoginEncryptionEnabled = false
 // ForceRecordIpLog 全局强制在消费/错误日志中记录客户端 IP，忽略用户个人设置
 // RecordIpLog（审计用途：按 IP 追溯用户）。可通过环境变量 FORCE_RECORD_IP_LOG=false 关闭。
 var ForceRecordIpLog = true
+
+// DownloadProxy 仅用于外链图片/文件下载（DoDownloadRequest）的独立代理地址，
+// 避免直连暴露源站 IP，也不影响正常上游渠道连接。可通过 DOWNLOAD_PROXY 配置。
+var DownloadProxy = ""
 var PasswordRegisterEnabled = true
 var EmailVerificationEnabled = false
 var GitHubOAuthEnabled = false

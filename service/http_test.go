@@ -53,10 +53,11 @@ func TestIOCopyBytesGracefullyFiltersUpstreamHeaders(t *testing.T) {
 
 func TestShouldCopyUpstreamHeaderRetainsClientMetadata(t *testing.T) {
 	for _, name := range []string{
-		"cOnTeNt-TyPe", "Content-Encoding", "Content-Language", "Content-Disposition",
+		"cOnTeNt-TyPe", "Content-Language", "Content-Disposition",
 		"Content-Range", "Accept-Ranges", "Retry-After", "X-Reasoning-Included", "X-Codex-Turn-State",
 	} {
 		assert.True(t, ShouldCopyUpstreamHeader(nil, name, []string{"value"}), name)
 	}
+	assert.False(t, ShouldCopyUpstreamHeader(nil, "Content-Encoding", []string{"gzip"}))
 	assert.False(t, ShouldCopyUpstreamHeader(nil, "Content-Type", nil))
 }

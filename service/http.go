@@ -37,7 +37,7 @@ func ShouldCopyUpstreamHeader(c *gin.Context, name string, values []string) bool
 		return false
 	}
 	switch strings.ToLower(name) {
-	case "content-type", "content-encoding", "content-language",
+	case "content-type", "content-language",
 		"content-disposition", "content-range", "accept-ranges", "retry-after",
 		"x-reasoning-included", "x-codex-turn-state":
 		return true
