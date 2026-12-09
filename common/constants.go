@@ -74,6 +74,12 @@ var ForceRecordIpLog = true
 // DownloadProxy 仅用于外链图片/文件下载（DoDownloadRequest）的独立代理地址，
 // 避免直连暴露源站 IP，也不影响正常上游渠道连接。可通过 DOWNLOAD_PROXY 配置。
 var DownloadProxy = ""
+
+// InlineExternalMediaURL 强制在转发给上游前，将请求体中的外部 http(s) 媒体 URL
+// 由本机经 DoDownloadRequest（走 DOWNLOAD_PROXY）预拉并转为内联 base64，
+// 防止攻击者通过 OOB URL 让上游渠道直连回调从而暴露上游真实 IP。
+// 可通过环境变量 INLINE_EXTERNAL_MEDIA_URL=false 关闭。
+var InlineExternalMediaURL = true
 var PasswordRegisterEnabled = true
 var EmailVerificationEnabled = false
 var GitHubOAuthEnabled = false

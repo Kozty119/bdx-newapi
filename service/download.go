@@ -21,7 +21,7 @@ var downloadClientCache struct {
 	client *http.Client
 }
 
-func getDownloadHTTPClient() (*http.Client, error) {
+func GetDownloadHTTPClient() (*http.Client, error) {
 	proxyRaw := strings.TrimSpace(common.DownloadProxy)
 	if proxyRaw == "" {
 		return GetSSRFProtectedHTTPClient(), nil
@@ -100,7 +100,7 @@ func DoDownloadRequest(originUrl string, reason ...string) (resp *http.Response,
 		}
 
 		common.SysLog(common.LogText("downloading from origin: %s, reason: %s", common.MaskSensitiveInfo(originUrl), strings.Join(reason, ", ")))
-		client, err := getDownloadHTTPClient()
+		client, err := GetDownloadHTTPClient()
 		if err != nil {
 			return nil, err
 		}

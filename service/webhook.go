@@ -108,7 +108,10 @@ func SendWebhookNotify(webhookURL string, secret string, data dto.Notify) error 
 		}
 
 		// 发送请求
-		client := GetSSRFProtectedHTTPClient()
+		client, err := GetDownloadHTTPClient()
+		if err != nil {
+			return fmt.Errorf("failed to create webhook http client: %v", err)
+		}
 		resp, err = client.Do(req)
 		if err != nil {
 			return fmt.Errorf("failed to send webhook request: %v", err)

@@ -59,6 +59,12 @@ jobs:
             || { echo "::error::补丁丢失：billing_session.go wallet分支未接i18n（余额403本地化）"; exit 1; }
           grep -q '请充值后重试' i18n/locales/zh-CN.yaml \
             || { echo "::error::补丁丢失：zh-CN.yaml 余额不足文案被上游覆盖"; exit 1; }
+          grep -q 'DownloadProxy' service/download.go \
+            || { echo "::error::补丁丢失：service/download.go 里找不到 DownloadProxy"; exit 1; }
+          grep -q 'InlineExternalMediaURL' relay/channel/media_inline.go \
+            || { echo "::error::补丁丢失：relay/channel/media_inline.go 里找不到 InlineExternalMediaURL"; exit 1; }
+          grep -q 'x-codex-turn-state' service/http.go \
+            || { echo "::error::补丁丢失：service/http.go 响应头白名单丢失"; exit 1; }
 
       - uses: docker/setup-buildx-action@v3
 

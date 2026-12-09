@@ -127,6 +127,13 @@ func (a *Adaptor) sendStep(c *gin.Context, info *relaycommon.RelayInfo, step jsp
 	default:
 		method = http.MethodGet
 	}
+	if len(body) > 0 && strings.Contains(strings.ToLower(contentType), "application/json") {
+		if rewritten, modified, inlineErr := channel.InlineExternalMediaURLsInJSON(c, body); inlineErr != nil {
+			return nil, inlineErr
+		} else if modified {
+			body = rewritten
+		}
+	}
 	a.bodySHA256 = bodyHash(body)
 	// A credential line is no API key, so {api_key} in header overrides is
 	// empty while the request is built.
