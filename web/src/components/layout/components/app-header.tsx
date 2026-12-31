@@ -142,6 +142,13 @@ export function AppHeader({
               notice={notifications.notice}
               announcements={notifications.announcements}
               loading={notifications.loading}
+              isNoticeUnread={notifications.isNoticeUnread}
+              isAnnouncementRead={notifications.isAnnouncementRead}
+              onMarkSingleNoticeRead={notifications.markSingleNoticeRead}
+              onMarkSingleAnnouncementRead={
+                notifications.markSingleAnnouncementRead
+              }
+              onMarkAllRead={notifications.markAllAsRead}
             />
           )}
           <LanguageSwitcher />

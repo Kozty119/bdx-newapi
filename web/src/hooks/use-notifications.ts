@@ -41,7 +41,7 @@ function hashString(input: string): string {
  * Generate a unique key for an announcement
  * Prefer backend id, fall back to a content hash so edits register
  */
-function getAnnouncementKey(item: Record<string, unknown>): string {
+export function getAnnouncementKey(item: Record<string, unknown>): string {
   if (!item) return ''
 
   if (item.id !== undefined && item.id !== null) {
@@ -132,18 +132,10 @@ export function useNotifications() {
     }
   }
 
-  // Handle popover open
+  // Handle popover open without clearing unread dots immediately,
+  // so users can inspect items or click "Mark all as read".
   const handleOpenPopover = (tab?: 'notice' | 'announcements') => {
     const nextTab = tab || activeTab
-
-    // Mark currently visible content as read when opening the notification center
-    if (noticeContent) {
-      markNoticeRead(noticeContent)
-    }
-    if (nextTab === 'announcements') {
-      markAnnouncementsAsRead()
-    }
-
     setActiveTab(nextTab)
     setPopoverOpen(true)
   }
@@ -157,13 +149,32 @@ export function useNotifications() {
     setPopoverOpen(false)
   }
 
-  // Handle tab change - mark announcements as read when switching to that tab
+  // Handle tab change
   const handleTabChange = (tab: 'notice' | 'announcements') => {
     setActiveTab(tab)
+  }
 
-    if (tab === 'announcements') {
-      markAnnouncementsAsRead()
+  const isNoticeUnread = Boolean(
+    noticeContent && noticeContent !== lastReadNotice
+  )
+
+  const markSingleNoticeRead = () => {
+    if (noticeContent) {
+      markNoticeRead(noticeContent)
     }
+  }
+
+  const markSingleAnnouncementRead = (key: string) => {
+    if (key) {
+      markAnnouncementsRead([key])
+    }
+  }
+
+  const markAllAsRead = () => {
+    if (noticeContent) {
+      markNoticeRead(noticeContent)
+    }
+    markAnnouncementsAsRead()
   }
 
   return {
@@ -172,10 +183,12 @@ export function useNotifications() {
     announcements,
     loading: noticeLoading || statusLoading,
 
-    // Unread counts
+    // Unread counts & status
     unreadCount: unreadCounts.total,
     unreadNoticeCount: unreadCounts.notice,
     unreadAnnouncementsCount: unreadCounts.announcements,
+    isNoticeUnread,
+    isAnnouncementRead,
 
     // Popover state
     popoverOpen,
@@ -186,6 +199,9 @@ export function useNotifications() {
     // Actions
     openPopover: handleOpenPopover,
     closePopover: () => setPopoverOpen(false),
+    markSingleNoticeRead,
+    markSingleAnnouncementRead,
+    markAllAsRead,
     refetchNotice,
   }
 }

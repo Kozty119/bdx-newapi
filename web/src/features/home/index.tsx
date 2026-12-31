@@ -27,6 +27,7 @@ import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { HomeAnnouncementDialog } from './components/home-announcement-dialog'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -88,6 +89,7 @@ export function Home() {
             sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation'
             onLoad={syncIframePreferences}
           />
+          <HomeAnnouncementDialog />
         </PublicLayout>
       )
     }
@@ -103,6 +105,7 @@ export function Home() {
             content={content}
             className='custom-home-content'
           />
+          <HomeAnnouncementDialog />
         </PublicLayout>
       )
     }
@@ -116,6 +119,7 @@ export function Home() {
             className='custom-home-content'
           />
         </div>
+        <HomeAnnouncementDialog />
       </PublicLayout>
     )
   }
@@ -128,6 +132,7 @@ export function Home() {
       <HowItWorks />
       <CTA isAuthenticated={isAuthenticated} />
       <Footer />
+      <HomeAnnouncementDialog />
     </PublicLayout>
   )
 }

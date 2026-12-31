@@ -164,50 +164,52 @@ export function ModelsSection(props: ModelsSectionProps) {
   }, [chartGridColor, chartTextColor, orderedPoints, t])
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
+    <section className='bg-card grid grid-cols-1 overflow-hidden rounded-lg border lg:grid-cols-[minmax(0,56fr)_minmax(0,44fr)]'>
       {/* Chart block ----------------------------------------------------- */}
-      <header className='flex items-start justify-between gap-4 px-5 py-4'>
-        <div className='min-w-0 flex-1'>
-          <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-            <BarChart3 className='text-primary size-4' />
-            {t('Top Models')}
-          </h2>
-          <p className='text-muted-foreground mt-1 text-sm'>
-            {t(PERIOD_DESCRIPTIONS[props.period])}
-          </p>
-        </div>
-        <div className='shrink-0 text-right'>
-          <div className='text-foreground font-mono text-2xl font-semibold tabular-nums'>
-            {formatTokens(totalTokens)}
+      <div className='flex min-w-0 flex-col'>
+        <header className='flex items-start justify-between gap-4 px-5 py-4'>
+          <div className='min-w-0 flex-1'>
+            <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
+              <BarChart3 className='text-primary size-4' />
+              {t('Top Models')}
+            </h2>
+            <p className='text-muted-foreground mt-1 text-sm'>
+              {t(PERIOD_DESCRIPTIONS[props.period])}
+            </p>
           </div>
-          <div className='text-muted-foreground/80 text-[10px] font-medium tracking-widest uppercase'>
-            {t('tokens')}
-          </div>
-        </div>
-      </header>
-
-      <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`models-history-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
+          <div className='shrink-0 text-right'>
+            <div className='text-foreground font-mono text-2xl font-semibold tabular-nums'>
+              {formatTokens(totalTokens)}
             </div>
-          )}
+            <div className='text-muted-foreground/80 text-[10px] font-medium tracking-widest uppercase'>
+              {t('tokens')}
+            </div>
+          </div>
+        </header>
+
+        <div className='px-5 pb-5'>
+          <div className='h-64 sm:h-72'>
+            {themeReady && spec ? (
+              <VChart
+                key={`models-history-${resolvedTheme}-${props.period}`}
+                spec={{
+                  ...spec,
+                  theme: resolvedTheme === 'dark' ? 'dark' : 'light',
+                  background: 'transparent',
+                }}
+                option={VCHART_OPTION}
+              />
+            ) : (
+              <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
+                {t('No history data available')}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Leaderboard block ----------------------------------------------- */}
-      <div className='border-t'>
+      <div className='flex min-w-0 flex-col border-t lg:border-t-0 lg:border-l'>
         <header className='px-5 pt-4 pb-2'>
           <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
             <Trophy className='size-3.5 text-amber-500' />
@@ -223,7 +225,12 @@ export function ModelsSection(props: ModelsSectionProps) {
           </div>
         ) : (
           <div className='px-5 pt-1 pb-4'>
-            <ModelLeaderboard rows={props.rows} />
+            <ModelLeaderboard
+              rows={props.rows}
+              limit={6}
+              columns={1}
+              variant='compact'
+            />
           </div>
         )}
       </div>

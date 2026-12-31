@@ -66,12 +66,20 @@ afterEach(() => {
   useAuthStore.getState().auth.reset()
 })
 
-function sidebarFor(admin?: object, user?: object, canConfigure = true) {
+function sidebarFor(
+  admin?: object,
+  user?: object,
+  canConfigure = true,
+  headerNavModules?: object
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   client.setQueryData(['status'], {
     SidebarModulesAdmin: admin ? JSON.stringify(admin) : '',
+    ...(headerNavModules
+      ? { HeaderNavModules: JSON.stringify(headerNavModules) }
+      : {}),
   })
   useAuthStore.getState().auth.setUser({
     id: 1,
@@ -318,5 +326,31 @@ describe('model pricing badge', () => {
     ).toBeInTheDocument()
     expect(get).not.toHaveBeenCalledWith('/api/option/model_pricing/issues')
     expect(badgedEntries()).toHaveLength(0)
+  })
+})
+
+describe('model square sidebar entry', () => {
+  it('shows Model Square between Dashboard and API Keys by default', () => {
+    const { result } = sidebarFor()
+    const items =
+      result.current.find((group) => group.id === 'general')?.items ?? []
+    const dashboardIndex = items.findIndex((item) => item.title === 'Dashboard')
+    const modelSquareIndex = items.findIndex(
+      (item) => item.title === 'Model Square'
+    )
+    const apiKeysIndex = items.findIndex((item) => item.title === 'API Keys')
+    expect(modelSquareIndex).toBe(dashboardIndex + 1)
+    expect(apiKeysIndex).toBe(modelSquareIndex + 1)
+    expect(items[modelSquareIndex]).toMatchObject({ url: '/pricing' })
+  })
+
+  it('hides Model Square when HeaderNavModules.pricing.enabled is false', () => {
+    const { result } = sidebarFor(undefined, undefined, true, {
+      pricing: { enabled: false, requireAuth: false },
+    })
+    const titles = result.current
+      .flatMap((group) => group.items)
+      .map((item) => item.title)
+    expect(titles).not.toContain('Model Square')
   })
 })

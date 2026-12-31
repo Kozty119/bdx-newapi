@@ -26,6 +26,10 @@ import {
   type PricingToolbarProps,
 } from '../components/pricing-toolbar'
 import { filterByQuotaType } from '../lib/filters'
+import {
+  groupPricingGroups,
+  resolveGroupFamilyIconName,
+} from '../lib/group-categories'
 import type { PricingModel } from '../types'
 
 function toolbarProps(): PricingToolbarProps {
@@ -409,5 +413,52 @@ describe('pricing controls', () => {
     expect(props.onClearFilters).toHaveBeenCalledOnce()
     await user.keyboard('{Escape}')
     expect(await screen.findByRole('button', { name: /Filter/ })).toHaveFocus()
+  })
+
+  it('groups prefixed entries under family headers with right-aligned multipliers', async () => {
+    const props = toolbarProps()
+    const user = userEvent.setup()
+    const groups = [
+      '[codex]pro号池',
+      '【Claude Ultra】保真coding',
+      '【Claude】max无限制1',
+      'default',
+    ]
+    const groupRatios = {
+      '[codex]pro号池': 0.15,
+      '【Claude Ultra】保真coding': 2,
+      '【Claude】max无限制1': 0.6,
+      default: 1,
+    }
+
+    render(
+      <PricingSidebar
+        {...props}
+        groups={groups}
+        groupRatios={groupRatios}
+      />
+    )
+
+    expect(screen.getByText('Codex')).toBeVisible()
+    expect(screen.getByText('Claude Ultra')).toBeVisible()
+    expect(screen.getByText('Claude')).toBeVisible()
+    expect(screen.getByText('Other')).toBeVisible()
+    expect(screen.getByText('x0.15')).toBeVisible()
+    expect(screen.getByText('x2')).toBeVisible()
+    expect(screen.getByText('x0.6')).toBeVisible()
+    expect(screen.getByText('x1')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /\[codex\]pro号池/ }))
+    expect(props.onGroupChange).toHaveBeenCalledWith('[codex]pro号池')
+
+    expect(resolveGroupFamilyIconName('Claude Ultra')).toMatch(/^Claude/)
+    expect(resolveGroupFamilyIconName('Codex')).toMatch(/^(Codex|OpenAI)/)
+    expect(resolveGroupFamilyIconName(null)).toBeUndefined()
+    expect(groupPricingGroups(groups).map((bucket) => bucket.family)).toEqual([
+      'Codex',
+      'Claude Ultra',
+      'Claude',
+      null,
+    ])
   })
 })

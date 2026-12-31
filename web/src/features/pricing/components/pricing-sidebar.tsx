@@ -16,8 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown, RotateCcw } from 'lucide-react'
-import { memo, useMemo, type ReactNode } from 'react'
+import { ChevronDown, RotateCcw, Search } from 'lucide-react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +27,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { Input } from '@/components/ui/input'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -38,6 +39,7 @@ import {
   getQuotaTypeLabels,
 } from '../constants'
 import { getModelQuotaType, parseTags } from '../lib/filters'
+import { groupPricingGroups } from '../lib/group-categories'
 import type { PricingModel, PricingVendor } from '../types'
 
 type FilterOption = {
@@ -147,6 +149,133 @@ function FilterSection(props: FilterSectionProps) {
   )
 }
 
+function GroupFilterRow(props: {
+  label: string
+  active: boolean
+  ratio?: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type='button'
+      aria-pressed={props.active}
+      title={props.label}
+      onClick={props.onClick}
+      className={cn(
+        'flex w-full min-w-0 items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-[13px] leading-5 transition-colors',
+        props.active
+          ? 'bg-primary/10 text-primary font-medium'
+          : 'text-foreground hover:bg-muted'
+      )}
+    >
+      <span className='truncate'>{props.label}</span>
+      {props.ratio && (
+        <span
+          className={cn(
+            'shrink-0 font-mono text-xs font-semibold tabular-nums',
+            props.active ? 'text-primary' : 'text-info'
+          )}
+        >
+          {props.ratio}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function GroupFilterSection(props: {
+  title: string
+  value: string
+  groups: string[]
+  groupRatios?: Record<string, number>
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation()
+  const [groupQuery, setGroupQuery] = useState('')
+  const normalizedQuery = groupQuery.trim().toLowerCase()
+
+  const buckets = useMemo(() => {
+    const filtered = normalizedQuery
+      ? props.groups.filter((group) =>
+          group.toLowerCase().includes(normalizedQuery)
+        )
+      : props.groups
+    return groupPricingGroups(filtered)
+  }, [props.groups, normalizedQuery])
+
+  const hasPrefixedBucket = buckets.some((bucket) => bucket.family !== null)
+  const showSearch = props.groups.length >= 6
+
+  return (
+    <Collapsible
+      defaultOpen
+      className='border-border/70 border-b pb-3 last:border-b-0'
+    >
+      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2.5 text-left'>
+        <span className='text-foreground text-sm font-semibold'>
+          {props.title}
+        </span>
+        <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className='space-y-2'>
+          {showSearch && (
+            <div className='relative'>
+              <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2' />
+              <Input
+                value={groupQuery}
+                onChange={(event) => setGroupQuery(event.target.value)}
+                placeholder={t('Search groups')}
+                aria-label={t('Search groups')}
+                className='h-8 pl-8 text-[13px]'
+              />
+            </div>
+          )}
+
+          <div className='hover-scrollbar space-y-2 pr-1 xl:max-h-[22rem] xl:overflow-y-auto'>
+            {!normalizedQuery && (
+              <GroupFilterRow
+                label={t('All Groups')}
+                active={props.value === FILTER_ALL}
+                onClick={() => props.onChange(FILTER_ALL)}
+              />
+            )}
+
+            {buckets.map((bucket) => {
+              const showHeader = bucket.family !== null || hasPrefixedBucket
+              return (
+                <div key={bucket.key} className='space-y-0.5'>
+                  {showHeader && (
+                    <div className='text-foreground flex items-center gap-2 px-2 pt-2 pb-1 text-[13px] leading-5 font-semibold'>
+                      {bucket.iconName && (
+                        <span className='flex size-4 shrink-0 items-center justify-center'>
+                          {getLobeIcon(bucket.iconName, 16)}
+                        </span>
+                      )}
+                      <span className='truncate'>
+                        {bucket.family ?? t('Other')}
+                      </span>
+                    </div>
+                  )}
+                  {bucket.groups.map((group) => (
+                    <GroupFilterRow
+                      key={group}
+                      label={group}
+                      active={props.value === group}
+                      ratio={formatGroupRatio(props.groupRatios?.[group])}
+                      onClick={() => props.onChange(group)}
+                    />
+                  ))}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
 export const PricingSidebar = memo(function PricingSidebar(
   props: PricingSidebarProps
 ) {
@@ -193,18 +322,6 @@ export const PricingSidebar = memo(function PricingSidebar(
         icon: vendor.icon ? getLobeIcon(vendor.icon, 14) : undefined,
       }))
       .filter((vendor) => vendor.count > 0),
-  ]
-
-  const groupOptions: FilterOption[] = [
-    {
-      value: FILTER_ALL,
-      label: t('All Groups'),
-    },
-    ...props.groups.map((group) => ({
-      value: group,
-      label: group,
-      suffix: formatGroupRatio(props.groupRatios?.[group]),
-    })),
   ]
 
   const quotaOptions: FilterOption[] = [
@@ -287,10 +404,11 @@ export const PricingSidebar = memo(function PricingSidebar(
       )}
 
       <div className='space-y-1'>
-        <FilterSection
+        <GroupFilterSection
           title={t('Groups')}
           value={props.groupFilter}
-          options={groupOptions}
+          groups={props.groups}
+          groupRatios={props.groupRatios}
           onChange={props.onGroupChange}
         />
         <FilterSection

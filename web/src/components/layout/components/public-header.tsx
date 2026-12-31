@@ -299,6 +299,13 @@ export function PublicHeader(props: PublicHeaderProps) {
                   notice={notifications.notice}
                   announcements={notifications.announcements}
                   loading={notifications.loading}
+                  isNoticeUnread={notifications.isNoticeUnread}
+                  isAnnouncementRead={notifications.isAnnouncementRead}
+                  onMarkSingleNoticeRead={notifications.markSingleNoticeRead}
+                  onMarkSingleAnnouncementRead={
+                    notifications.markSingleAnnouncementRead
+                  }
+                  onMarkAllRead={notifications.markAllAsRead}
                 />
               )}
 

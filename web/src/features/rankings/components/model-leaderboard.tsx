@@ -32,27 +32,34 @@ type ModelLeaderboardProps = {
   variant?: 'default' | 'compact'
   /** Optional cap (rows beyond this are dropped). */
   limit?: number
+  /** Single or two-column list layout (defaults to 2). */
+  columns?: 1 | 2
 }
 
 /**
- * Two-column model leaderboard list: "rank · model
- * (with vendor below) · tokens (with growth below)" rendering. Splits
- * `rows` evenly between the two columns so the visual rhythm matches a
- * single ranked list rather than two independent lists.
+ * Model leaderboard list: "rank · model
+ * (with vendor below) · tokens (with growth below)" rendering. Supports
+ * either a single compact column or two balanced columns.
  *
  * Both the model name and vendor name are clickable: model jumps to
  * `/pricing/{modelName}` and vendor jumps to `/pricing?vendor={vendor}`.
  */
 export function ModelLeaderboard(props: ModelLeaderboardProps) {
   const limited = props.limit ? props.rows.slice(0, props.limit) : props.rows
-  const half = Math.ceil(limited.length / 2)
-  const left = limited.slice(0, half)
-  const right = limited.slice(half)
   const variant = props.variant ?? 'default'
+  const columns = props.columns ?? 2
 
   if (limited.length === 0) {
     return null
   }
+
+  if (columns === 1) {
+    return <ModelList rows={limited} variant={variant} />
+  }
+
+  const half = Math.ceil(limited.length / 2)
+  const left = limited.slice(0, half)
+  const right = limited.slice(half)
 
   return (
     <div className='grid grid-cols-1 gap-x-8 md:grid-cols-2'>
@@ -90,8 +97,8 @@ function ModelList(props: {
               modelName={row.model_name}
               className={
                 compact
-                  ? 'text-foreground block truncate font-mono text-xs font-medium'
-                  : 'text-foreground block truncate font-mono text-sm font-medium'
+                  ? 'text-foreground block truncate font-mono text-xs font-medium underline-offset-2 hover:underline'
+                  : 'text-foreground block truncate font-mono text-sm font-medium underline-offset-2 hover:underline'
               }
             >
               {row.model_name}
